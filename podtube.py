@@ -18,7 +18,7 @@ import rumble
 import dailymotion
 
 # Handled automatically by git pre-commit hook
-__version__ = '2026.12.31.4'
+__version__ = '2027.01.01.1'
 
 class FileHandler(web.RequestHandler):
     """Handles requests for a specific file."""

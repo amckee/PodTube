@@ -438,10 +438,13 @@ def get_rumble_url( video, bitrate=None ):
 
     # Using regex, grab the entire json data set from the javascript function.
     # Note: Expect this to break as Rumble makes more changes.
-    # TODO: Use regex based search/replace to simplify this and improve flexibility.
     regex_search = None
     try:
-        regex_search = re.search( r';[b|f|h|v|m|p|y]\.f\["%s"\]=.*,loaded:[a|b|d|f|h|u|v]\(\)\}' % embed_vid_id, el ).group().replace( r';p.f["%s"]=' % embed_vid_id, '').replace( r';y.f["%s"]=' % embed_vid_id, '').replace( r';m.f["%s"]=' % embed_vid_id, '').replace( r';b.f["%s"]=' % embed_vid_id, '' ).replace( r';f.f["%s"]=' % embed_vid_id, '' ).replace( r';h.f["%s"]=' % embed_vid_id, '' ).replace( r';v.f["%s"]=' % embed_vid_id, '').replace( r',loaded:f()', '' ).replace( r',loaded:d()', '' ).replace( r',loaded:a()', '' ).replace( r',loaded:b()', '' ).replace( r',loaded:u()', '').replace( r',loaded:h()', '').replace( r',loaded:p()', '').replace( r',loaded:v()', '').replace( r',loaded:v()};', '}')
+        regex_search = re.search(
+            r';[b|f|h|v|m|p|y]\.f\["%s"\]=(\{.*?\}),loaded:[a-z]+\(\)\};?' % embed_vid_id,
+            el,
+            re.DOTALL,
+        ).group(1)
     except Exception as e:
         logging.error( "Rumble: Failed to match regex:\n%s", e )
 
@@ -449,8 +452,7 @@ def get_rumble_url( video, bitrate=None ):
 
     if regex_search is not None:
         try:
-            # debugging; this is temporary
-            vid_info = json.loads( regex_search.replace( r',loaded:v()};', '}') )
+            vid_info = json.loads( regex_search )
         except Exception as e:
             logging.error( "Rumble: Failed to parse JSON:\n%s", regex_search )
             return False

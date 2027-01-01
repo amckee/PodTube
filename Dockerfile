@@ -2,7 +2,7 @@
 
 FROM python:3.12
 
-LABEL net.ftawesome.home.version='2026.12.31.4'
+LABEL net.ftawesome.home.version='2027.01.01.1'
 
 WORKDIR /opt/
 

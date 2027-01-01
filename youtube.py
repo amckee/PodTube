@@ -33,7 +33,7 @@ playlist_feed = {}
 channel_feed = {}
 channel_name_to_id = {}
 
-__version__ = '2026.12.31.4'
+__version__ = '2027.01.01.1'
 
 conversion_queue = {}
 converting_lock = Semaphore(2)
@@ -492,10 +492,14 @@ class ChannelHandler(web.RequestHandler):
                 item_count += 1
                 fe.title(snippet['title'])
                 fe.id(current_video)
+
                 icon = max(
                     snippet['thumbnails'],
                     key=lambda x: snippet['thumbnails'][x]['width'])
-                fe.podcast.itunes_image(snippet['thumbnails'][icon]['url'])
+                icon_url = snippet['thumbnails'][icon]['url']
+                if icon_url:
+                    fe.podcast.itunes_image(icon_url)
+
                 fe.updated(snippet['publishedAt'])
                 if channel[1] == 'video':
                     fe.enclosure(
