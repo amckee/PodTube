@@ -33,7 +33,7 @@ playlist_feed = {}
 channel_feed = {}
 channel_name_to_id = {}
 
-__version__ = '2027.01.01.3'
+__version__ = '2027.01.01.4'
 
 conversion_queue = {}
 converting_lock = Semaphore(2)
@@ -502,8 +502,10 @@ class ChannelHandler(web.RequestHandler):
                 except KeyError:
                     logging.error("Failed to get thumbnail for video %s", current_video)
                     icon_url = None
-                if icon_url:
+                try:
                     fe.podcast.itunes_image(icon_url)
+                except Exception as e:
+                    logging.error("Failed to set thumbnail for video %s: %s", current_video, e)
 
                 # Get published date
                 try:

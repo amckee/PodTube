@@ -6,7 +6,7 @@ import json
 from feedgen.feed import FeedGenerator
 from tornado import web
 
-__version__ = '2027.01.01.3'
+__version__ = '2027.01.01.4'
 
 class ChannelHandler(web.RequestHandler):
     def head(self, channel):
