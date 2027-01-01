@@ -33,7 +33,7 @@ playlist_feed = {}
 channel_feed = {}
 channel_name_to_id = {}
 
-__version__ = '2027.01.01.2'
+__version__ = '2027.01.01.3'
 
 conversion_queue = {}
 converting_lock = Semaphore(2)
@@ -505,26 +505,59 @@ class ChannelHandler(web.RequestHandler):
                 if icon_url:
                     fe.podcast.itunes_image(icon_url)
 
-                fe.updated(snippet['publishedAt'])
-                if channel[1] == 'video':
-                    fe.enclosure(
-                        url=f'{self.request.protocol}://{self.request.host}{self.video_handler_path}{current_video}',
-                        type="video/mp4"
+                # Get published date
+                try:
+                    fe.updated(snippet['publishedAt'])
+                except KeyError:
+                    logging.information("Failed to get published date for video %s - using current time", current_video)
+                    fe.updated(datetime.now())
+
+                # Get video URL
+                try:
+                    if channel[1] == 'video':
+                        fe.enclosure(
+                            url=f'{self.request.protocol}://{self.request.host}{self.video_handler_path}{current_video}',
+                            type="video/mp4"
+                        )
+                    elif channel[1] == 'audio':
+                        fe.enclosure(
+                            url=f'{self.request.protocol}://{self.request.host}{self.audio_handler_path}{current_video}',
+                            type="audio/mpeg"
+                        )
+                except KeyError:
+                    logging.error("Failed to get video URL for video %s", current_video)
+                    continue
+
+                try:
+                    fe.author(name=snippet['channelTitle'])
+                    fe.podcast.itunes_author(snippet['channelTitle'])
+                except KeyError:
+                    logging.error("Failed to get author for video %s", current_video)
+                    continue
+
+                try:
+                    fe.pubDate(snippet['publishedAt'])
+                except KeyError:
+                    logging.error("Failed to get published date for video %s", current_video)
+                    continue
+
+                try:
+                    fe.link(
+                        href=f'https://www.youtube.com/watch?v={current_video}',
+                        title=snippet['title']
                     )
-                elif channel[1] == 'audio':
-                    fe.enclosure(
-                        url=f'{self.request.protocol}://{self.request.host}{self.audio_handler_path}{current_video}',
-                        type="audio/mpeg"
-                    )
-                fe.author(name=snippet['channelTitle'])
-                fe.podcast.itunes_author(snippet['channelTitle'])
-                fe.pubDate(snippet['publishedAt'])
-                fe.link(
-                    href=f'https://www.youtube.com/watch?v={current_video}',
-                    title=snippet['title']
-                )
-                fe.podcast.itunes_summary(snippet['description'])
-                fe.description(snippet['description'])
+                except KeyError:
+                    logging.error("Failed to get link for video %s", current_video)
+                    continue
+
+                try:
+                    fe.podcast.itunes_summary(snippet['description'])
+                    fe.description(snippet['description'])
+                except KeyError:
+                    logging.error("Failed to get summary or description for video %s - leaving blank", current_video)
+                    fe.podcast.itunes_summary("")
+                    fe.description("")
+
                 if video is None or video['expire'] < fe.pubDate():
                     video = {'video': fe.id(), 'expire': fe.pubDate()}
         feed = {
