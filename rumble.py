@@ -442,14 +442,18 @@ def get_rumble_url( video, bitrate=None ):
     try:
         regex_search = re.search( r';[b|f|h|v|m|p|y]\.f\["%s"\]=.*:[a|b|d|f|h|u|v]\(\)\}' % embed_vid_id, el ).group().replace( r';p.f["%s"]=' % embed_vid_id, '').replace( r';y.f["%s"]=' % embed_vid_id, '').replace( r';m.f["%s"]=' % embed_vid_id, '').replace( r';b.f["%s"]=' % embed_vid_id, '' ).replace( r';f.f["%s"]=' % embed_vid_id, '' ).replace( r';h.f["%s"]=' % embed_vid_id, '' ).replace( r';v.f["%s"]=' % embed_vid_id, '').replace( r',loaded:f()', '' ).replace( r',loaded:d()', '' ).replace( r',loaded:a()', '' ).replace( r',loaded:b()', '' ).replace( r',loaded:u()', '').replace( r',loaded:h()', '').replace( r',loaded:p()', '').replace( r',loaded:v()', '')
     except Exception as e:
-        logging.error( "Rumble: Failed to parse JSON data:\n%s", e )
+        logging.error( "Rumble: Failed to match regex:\n%s", e )
 
     # try: #again
     #     regexSearch = re.search( )
     vid_info = None
 
     if regex_search is not None:
-        vid_info = json.loads( regex_search )
+        try:
+            vid_info = json.loads( regex_search )
+        except Exception as e:
+            logging.error( "Rumble: Failed to parse JSON:\n%s", regex_search )
+            return False
         logging.debug("Rumble: Successfully parsed JSON data")
         for thing in ('ua', 'u'):
             if thing in vid_info:
