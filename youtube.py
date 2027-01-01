@@ -33,7 +33,7 @@ playlist_feed = {}
 channel_feed = {}
 channel_name_to_id = {}
 
-__version__ = '2027.01.01.1'
+__version__ = '2027.01.01.2'
 
 conversion_queue = {}
 converting_lock = Semaphore(2)
@@ -493,10 +493,15 @@ class ChannelHandler(web.RequestHandler):
                 fe.title(snippet['title'])
                 fe.id(current_video)
 
-                icon = max(
-                    snippet['thumbnails'],
-                    key=lambda x: snippet['thumbnails'][x]['width'])
-                icon_url = snippet['thumbnails'][icon]['url']
+                # Get thumbnail
+                try:
+                    icon = max(
+                        snippet['thumbnails'],
+                        key=lambda x: snippet['thumbnails'][x]['width'])
+                    icon_url = snippet['thumbnails'][icon]['url']
+                except KeyError:
+                    logging.error("Failed to get thumbnail for video %s", current_video)
+                    icon_url = None
                 if icon_url:
                     fe.podcast.itunes_image(icon_url)
 
