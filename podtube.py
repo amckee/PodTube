@@ -1,4 +1,4 @@
-#!/usr/bin/python3
+#!/usr/bin/python
 
 """Main run file for PodTube."""
 
@@ -18,7 +18,7 @@ import rumble
 import dailymotion
 
 # Handled automatically by git pre-commit hook
-__version__ = '2026.12.31.3'
+__version__ = '2026.12.31.4'
 
 class FileHandler(web.RequestHandler):
     """Handles requests for a specific file."""

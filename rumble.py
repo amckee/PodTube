@@ -441,7 +441,7 @@ def get_rumble_url( video, bitrate=None ):
     # TODO: Use regex based search/replace to simplify this and improve flexibility.
     regex_search = None
     try:
-        regex_search = re.search( r';[b|f|h|v|m|p|y]\.f\["%s"\]=.*,loaded:[a|b|d|f|h|u|v]\(\)\}' % embed_vid_id, el ).group().replace( r';p.f["%s"]=' % embed_vid_id, '').replace( r';y.f["%s"]=' % embed_vid_id, '').replace( r';m.f["%s"]=' % embed_vid_id, '').replace( r';b.f["%s"]=' % embed_vid_id, '' ).replace( r';f.f["%s"]=' % embed_vid_id, '' ).replace( r';h.f["%s"]=' % embed_vid_id, '' ).replace( r';v.f["%s"]=' % embed_vid_id, '').replace( r',loaded:f()', '' ).replace( r',loaded:d()', '' ).replace( r',loaded:a()', '' ).replace( r',loaded:b()', '' ).replace( r',loaded:u()', '').replace( r',loaded:h()', '').replace( r',loaded:p()', '').replace( r',loaded:v()};', '}')
+        regex_search = re.search( r';[b|f|h|v|m|p|y]\.f\["%s"\]=.*,loaded:[a|b|d|f|h|u|v]\(\)\}' % embed_vid_id, el ).group().replace( r';p.f["%s"]=' % embed_vid_id, '').replace( r';y.f["%s"]=' % embed_vid_id, '').replace( r';m.f["%s"]=' % embed_vid_id, '').replace( r';b.f["%s"]=' % embed_vid_id, '' ).replace( r';f.f["%s"]=' % embed_vid_id, '' ).replace( r';h.f["%s"]=' % embed_vid_id, '' ).replace( r';v.f["%s"]=' % embed_vid_id, '').replace( r',loaded:f()', '' ).replace( r',loaded:d()', '' ).replace( r',loaded:a()', '' ).replace( r',loaded:b()', '' ).replace( r',loaded:u()', '').replace( r',loaded:h()', '').replace( r',loaded:p()', '').replace( r',loaded:v()', '').replace( r',loaded:v()};', '}')
     except Exception as e:
         logging.error( "Rumble: Failed to match regex:\n%s", e )
 

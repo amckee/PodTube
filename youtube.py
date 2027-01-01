@@ -33,7 +33,7 @@ playlist_feed = {}
 channel_feed = {}
 channel_name_to_id = {}
 
-__version__ = '2026.12.31.3'
+__version__ = '2026.12.31.4'
 
 conversion_queue = {}
 converting_lock = Semaphore(2)
